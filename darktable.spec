@@ -90,7 +90,6 @@ BuildRequires:	po4a
 # For OpenCL
 BuildRequires:	llvm
 BuildRequires:	llvm-devel
-BuildRequires:	clang
 BuildRequires:	lld
 BuildRequires:	spirv-llvm-translator
 
