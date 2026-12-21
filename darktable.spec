@@ -10,8 +10,8 @@
 
 Summary:	Utility to organize and develop raw images
 Name:		darktable
-Version:	5.6.2
-Release:	3
+Version:	5.8.0
+Release:	1
 Group:		Graphics
 License:	GPLv3+
 Url:		https://www.darktable.org
@@ -102,6 +102,8 @@ BuildRequires:	%{_lib}LLVMSupport-static-devel
 BuildRequires:	%{_lib}mlir
 BuildRequires:	llvm-bolt
 BuildRequires:	llvm-polly-devel
+# HDR exposure-bracket auto-alignment. Upstream leaves it optional.
+BuildRequires:	cmake(OpenCV)
 
 Recommends:	%{name}-tools-noise = %{EVRD}
 Recommends:	%{name}-tools-basecurve = %{EVRD}
