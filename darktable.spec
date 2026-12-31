@@ -6,7 +6,7 @@
 
 #define _disable_lto 1
 # Workaround for https://bugs.llvm.org/show_bug.cgi?id=50981
-#global optflags %{optflags} -g0
+# The optflags override that appended -g0 stays disabled.
 
 Summary:	Utility to organize and develop raw images
 Name:		darktable
