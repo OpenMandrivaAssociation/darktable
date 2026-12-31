@@ -26,6 +26,10 @@ Source100:	%{name}.rpmlintrc
 Patch2:		darktable-3.8.0-clang.patch
 #Patch3:		darktable-4.0.0-compile.patch
 Patch4:		fix-aarch64.patch
+# The finder rejects Lua 5.5. Cooker no longer ships 5.4.
+Patch7:		darktable-5.8.0-lua-5.5.patch
+# Lua 5.5 makes for-loop control variables read-only.
+Patch8:		darktable-5.8.0-lua-5.5-scripts.patch
 # Don't call FindCURL.cmake -- the custom checks
 # clash with the cmake file recently added to CURL itself
 #Patch6:		darktable-4.4.2-curl-detection.patch

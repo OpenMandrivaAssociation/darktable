@@ -1,0 +1,184 @@
+Lua 5.5 makes for-loop control variables read-only.
+
+Bundled scripts that assigned to those variables failed to load. The numeric
+increment in script_manager was already a no-op.
+
+diff -u a/src/external/lua-scripts/contrib/HDRMerge.lua b/src/external/lua-scripts/contrib/HDRMerge.lua
+--- a/src/external/lua-scripts/contrib/HDRMerge.lua
++++ b/src/external/lua-scripts/contrib/HDRMerge.lua
+@@ -277,9 +277,9 @@
+     local set_tag = GUI.Target.add_tags.text
+     if set_tag ~= nil then -- add additional user-specified tags
+       for tag in string.gmatch(set_tag, '[^,]+') do
+-        tag = CleanSpaces(tag)
+-        tag = dt.tags.create(tag)
+-        dt.tags.attach(tag, imported) 
++        local cleaned_tag = CleanSpaces(tag)
++        cleaned_tag = dt.tags.create(cleaned_tag)
++        dt.tags.attach(cleaned_tag, imported)
+       end
+     end
+     dt.print(_('HDRMerge completed successfully'))
+diff -u a/src/external/lua-scripts/contrib/enfuseAdvanced.lua b/src/external/lua-scripts/contrib/enfuseAdvanced.lua
+--- a/src/external/lua-scripts/contrib/enfuseAdvanced.lua
++++ b/src/external/lua-scripts/contrib/enfuseAdvanced.lua
+@@ -527,9 +527,9 @@
+             local set_tag = GUI.Target.add_tags.text
+             if set_tag ~= nil then --add additional user-specified tags
+                 for tag in string.gmatch(set_tag, '[^,]+') do
+-                    tag = CleanSpaces(tag)
+-                    tag = dt.tags.create(tag)
+-                    dt.tags.attach(tag, imported) 
++                    local cleaned_tag = CleanSpaces(tag)
++                    cleaned_tag = dt.tags.create(cleaned_tag)
++                    dt.tags.attach(cleaned_tag, imported)
+                 end
+             end
+         end
+diff -u a/src/external/lua-scripts/contrib/face_recognition.lua b/src/external/lua-scripts/contrib/face_recognition.lua
+--- a/src/external/lua-scripts/contrib/face_recognition.lua
++++ b/src/external/lua-scripts/contrib/face_recognition.lua
+@@ -311,25 +311,26 @@
+             if ignoreByTag (img, ignoreTags) then
+               dt.print_log("Face recognition: Ignoring image with ID " .. img.id)
+             else
++              local tag_name = t
+               -- Check of unrecognized unknown_person
+-              if t == "unknown_person" then
+-                t = unknownTag
++              if tag_name == "unknown_person" then
++                tag_name = unknownTag
+               end
+               -- Check of unrecognized no_persons_found
+-              if t == "no_persons_found" then
+-                t = nonpersonsfoundTag
++              if tag_name == "no_persons_found" then
++                tag_name = nonpersonsfoundTag
+               end
+-              if t ~= "" and t ~= nil then
+-                if categoryTagString ~= "" and t ~= nonpersonsfoundTag then
+-                  t = categoryTagString .. "|" .. t
++              if tag_name ~= "" and tag_name ~= nil then
++                if categoryTagString ~= "" and tag_name ~= nonpersonsfoundTag then
++                  tag_name = categoryTagString .. "|" .. tag_name
+                 end                  
+-                dt.print_log ("ImgId:" .. img.id .. " Tag:".. t)
++                dt.print_log ("ImgId:" .. img.id .. " Tag:".. tag_name)
+                 -- Create tag if it does not exist
+-                if tags_list[t] == nil then
+-                  tag = dt.tags.create (t)
+-                  tags_list[t] = tag
++                if tags_list[tag_name] == nil then
++                  tag = dt.tags.create (tag_name)
++                  tags_list[tag_name] = tag
+                 else
+-                  tag = tags_list[t]
++                  tag = tags_list[tag_name]
+                 end
+                 img:attach_tag (tag)
+               end
+diff -u a/src/external/lua-scripts/contrib/gimp.lua b/src/external/lua-scripts/contrib/gimp.lua
+--- a/src/external/lua-scripts/contrib/gimp.lua
++++ b/src/external/lua-scripts/contrib/gimp.lua
+@@ -142,8 +142,8 @@
+   img_list = ""
+ 
+   for _,exp_img in pairs(image_table) do
+-    exp_img = df.sanitize_filename(exp_img)
+-    img_list = img_list ..exp_img.. " "
++    local sanitized = df.sanitize_filename(exp_img)
++    img_list = img_list ..sanitized.. " "
+   end
+ 
+   dt.print(_("launching GIMP..."))
+diff -u a/src/external/lua-scripts/contrib/image_stack.lua b/src/external/lua-scripts/contrib/image_stack.lua
+--- a/src/external/lua-scripts/contrib/image_stack.lua
++++ b/src/external/lua-scripts/contrib/image_stack.lua
+@@ -323,8 +323,8 @@
+   dt.print_log("image list is " .. img_list)
+   files = du.split(img_list, " ")
+   for _,f in ipairs(files) do
+-    f = string.gsub(f, '[\'\"]', "")
+-    os.remove(f)
++    local cleaned = string.gsub(f, '[\'\"]', "")
++    os.remove(cleaned)
+   end
+ end
+ 
+diff -u a/src/external/lua-scripts/contrib/select_non_existing.lua b/src/external/lua-scripts/contrib/select_non_existing.lua
+--- a/src/external/lua-scripts/contrib/select_non_existing.lua
++++ b/src/external/lua-scripts/contrib/select_non_existing.lua
+@@ -62,8 +62,8 @@
+     for line in p:lines() do
+       if line:len() > 4 then
+         if not string.match(line, "xmp$") and not string.match(line, "XMP$") then
+-          line = line:gsub("\"", "")
+-          file_list[line] = true
++          local cleaned = line:gsub("\"", "")
++          file_list[cleaned] = true
+         end
+       end
+     end
+diff -u a/src/external/lua-scripts/official/extract_burst_roll_images.lua b/src/external/lua-scripts/official/extract_burst_roll_images.lua
+--- a/src/external/lua-scripts/official/extract_burst_roll_images.lua
++++ b/src/external/lua-scripts/official/extract_burst_roll_images.lua
+@@ -290,12 +290,13 @@
+     local p = io.popen(cmd .. ds.sanitize(image.path) .. PS .. ds.sanitize(image.filename))
+     if p then
+       for line in p:lines() do
++        local value = line
+         if ebri.preferred_tag_reader == "exiv2" then
+-          line = get_last_value(line)
++          value = get_last_value(value)
+         end
+-        line = tonumber(line)
+-        if type(line) == "number" then
+-          if line > 0 then
++        value = tonumber(value)
++        if type(value) == "number" then
++          if value > 0 then
+             log.msg(log.info, image.filename .. " is a burst roll container image")
+             result = true
+           end
+diff -u a/src/external/lua-scripts/tools/get_lib_manpages.lua b/src/external/lua-scripts/tools/get_lib_manpages.lua
+--- a/src/external/lua-scripts/tools/get_lib_manpages.lua
++++ b/src/external/lua-scripts/tools/get_lib_manpages.lua
+@@ -78,8 +78,8 @@
+ -- loop through the libraries
+ 
+ for line in output:lines() do
+-  line = string.gsub(line, "/", ".")
+-  local lib_name = line:sub(3,-5)
++  local cleaned_line = string.gsub(line, "/", ".")
++  local lib_name = cleaned_line:sub(3,-5)
+   if lib_name:len() > 2 then
+     lib_name = "lib/" .. lib_name
+     local lib = require(lib_name)
+diff -u a/src/external/lua-scripts/tools/get_libdoc.lua b/src/external/lua-scripts/tools/get_libdoc.lua
+--- a/src/external/lua-scripts/tools/get_libdoc.lua
++++ b/src/external/lua-scripts/tools/get_libdoc.lua
+@@ -55,8 +55,8 @@
+ -- loop through the libraries
+ 
+ for line in output:lines() do
+-  line = string.gsub(line, "/", ".")
+-  local lib_name = line:sub(3,-5)
++  local cleaned_line = string.gsub(line, "/", ".")
++  local lib_name = cleaned_line:sub(3,-5)
+   if lib_name:len() > 2 then
+     lib_name = "lib/" .. lib_name
+     local lib = require(lib_name)
+diff -u a/src/external/lua-scripts/tools/script_manager.lua b/src/external/lua-scripts/tools/script_manager.lua
+--- a/src/external/lua-scripts/tools/script_manager.lua
++++ b/src/external/lua-scripts/tools/script_manager.lua
+@@ -958,7 +958,9 @@
+           sm.widgets.folder_selector.selected = i
+           break
+         end
+-        i = i + 1
++        -- Lua 5.5: for loop control variables are read-only. This increment
++        -- was always a no-op since numeric for loops use an internal counter.
++        -- i = i + 1
+       end
+ 
+       log.msg(log.debug, "clearing text fields")

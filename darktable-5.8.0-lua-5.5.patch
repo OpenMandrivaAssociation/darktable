@@ -1,0 +1,27 @@
+Accept Lua 5.5 as the system Lua.
+
+The finder treats 5.5 as too new and then refuses to build. Cooker ships 5.5.1.
+
+--- a/cmake/modules/FindLua54.cmake
++++ b/cmake/modules/FindLua54.cmake
+@@ -1,9 +1,9 @@
+-SET(Lua_VERSION_TOO_HIGH 5.5)
++SET(Lua_VERSION_TOO_HIGH 5.6)
+ 
+ include(Prebuilt)
+ include(LibFindMacros)
+ 
+-libfind_pkg_search_module(Lua54 lua54 lua5.4 lua-5.4 lua)
++libfind_pkg_search_module(Lua54 lua55 lua5.5 lua-5.5 lua54 lua5.4 lua-5.4 lua)
+ 
+ if(Lua54_FIND_VERSION)
+   cmake_minimum_required(VERSION 3.10.0)
+@@ -36,7 +36,7 @@
+ endif(Lua54_FIND_VERSION)
+ 
+ if(Lua54_FOUND)
+-  set(Lua54 ON CACHE BOOL "Build with lua5.4 support.")
++  set(Lua54 ON CACHE BOOL "Build with lua5.4 or lua5.5 support.")
+   if(APPLE)
+     foreach(i ${Lua54_LIBRARIES})
+       find_library(_lua54_LIBRARY NAMES ${i} HINTS ${Lua54_LIBRARY_DIRS})
